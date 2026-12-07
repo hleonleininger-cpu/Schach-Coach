@@ -177,3 +177,6 @@ td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .lesson-row:hover { border-color: var(--accent); }
 .lesson-row .num { font-weight: 700; color: var(--muted); text-align: center; }
 .lesson-row .lt { display: grid; gap: 2px; }
+
+.moves-text { font-variant-numeric: tabular-nums; line-height: 1.5; }
+textarea { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }

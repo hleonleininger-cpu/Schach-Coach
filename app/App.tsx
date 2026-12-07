@@ -3,6 +3,7 @@ import { APP_NAME } from './i18n';
 import { Account } from './pages/Account';
 import { Analysis } from './pages/Analysis';
 import { DuelPage } from './pages/Duel';
+import { Eroeffnungen } from './pages/Eroeffnungen';
 import { Friends } from './pages/Friends';
 import { Lernen } from './pages/Lernen';
 import { Placeholder } from './pages/Placeholder';
@@ -34,7 +35,7 @@ function Page({ path, params }: { path: string; params: string[] }) {
     case 'lernen':
       return <Lernen params={params} />;
     case 'eroeffnungen':
-      return <Placeholder title="Eröffnungen" text="Repertoire aufbauen, Varianten üben und wiederholen." phase="P3" />;
+      return <Eroeffnungen params={params} />;
     case 'analyse':
       return <Analysis />;
     case 'freunde':
