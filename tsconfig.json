@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["core", "app", "legacy", "tests", "scripts/**/*.d.mts", "vite.config.ts"]
+  "include": ["core", "app", "content", "legacy", "tests", "scripts/**/*.d.mts", "vite.config.ts"]
 }

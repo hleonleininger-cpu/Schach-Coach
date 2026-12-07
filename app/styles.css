@@ -159,3 +159,21 @@ td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .league .xp { font-variant-numeric: tabular-nums; font-weight: 600; }
 .friend-detail { grid-column: 1 / -1; display: grid; gap: 8px; padding-top: 4px; }
 .linkish { background: none; border: 0; padding: 0; min-height: 0; justify-content: flex-start; font-weight: 600; color: var(--text); }
+
+/* Lektionen */
+.dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.dot { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.dot.done { background: var(--good); } .dot.now { background: var(--accent); }
+.solver.single { grid-template-columns: minmax(0, 640px); }
+.lesson-text p { margin: 0; font-size: 17px; line-height: 1.55; }
+.lesson-text h2 { margin: 0 0 6px; }
+.options { display: grid; gap: 8px; margin-top: 12px; }
+.option { justify-content: flex-start; text-align: left; min-height: 46px; }
+.option.good { background: color-mix(in srgb, var(--good) 25%, var(--panel)); border-color: var(--good); }
+.option.bad { border-color: var(--bad); }
+.stars .star { color: var(--line); font-size: 18px; } .stars .star.on { color: var(--warn); }
+.lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lesson-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+.lesson-row:hover { border-color: var(--accent); }
+.lesson-row .num { font-weight: 700; color: var(--muted); text-align: center; }
+.lesson-row .lt { display: grid; gap: 2px; }

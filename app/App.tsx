@@ -4,6 +4,7 @@ import { Account } from './pages/Account';
 import { Analysis } from './pages/Analysis';
 import { DuelPage } from './pages/Duel';
 import { Friends } from './pages/Friends';
+import { Lernen } from './pages/Lernen';
 import { Placeholder } from './pages/Placeholder';
 import { Puzzles } from './pages/puzzles';
 import { Settings } from './pages/Settings';
@@ -31,7 +32,7 @@ function Page({ path, params }: { path: string; params: string[] }) {
     case 'puzzles':
       return <Puzzles params={params} />;
     case 'lernen':
-      return <Placeholder title="Lernen" text="Kurse und Lektionen von den Regeln bis zum Endspiel." phase="P2" />;
+      return <Lernen params={params} />;
     case 'eroeffnungen':
       return <Placeholder title="Eröffnungen" text="Repertoire aufbauen, Varianten üben und wiederholen." phase="P3" />;
     case 'analyse':
