@@ -1,7 +1,9 @@
 import { render } from 'preact';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
+import { initCloud } from './services/cloud';
 import { loadSettings } from './services/settings';
+import { startSync } from './services/sync';
 import './styles.css';
 
 const root = document.getElementById('app')!;
@@ -18,6 +20,8 @@ async function start() {
     console.warn('Einstellungen konnten nicht geladen werden', e);
   }
   draw();
+  startSync();
+  void initCloud();
   const update = registerSW({
     onNeedRefresh() {
       showUpdate = () => void update(true);

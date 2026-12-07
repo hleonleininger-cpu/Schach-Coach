@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 export type Route = { path: string; params: string[] };
 
 function parse(): Route {
-  const hash = location.hash.replace(/^#\/?/, '');
+  const hash = location.hash.replace(/^#\/?/, '').split('?')[0];
   const parts = hash.split('/').filter(Boolean);
   return { path: parts[0] ?? 'heute', params: parts.slice(1) };
 }

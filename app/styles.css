@@ -147,3 +147,15 @@ td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .cal-day.done { background: var(--good); color: #fff; border-color: var(--good); }
 .cal-day.sel { outline: 2px solid var(--accent); }
 @media (max-width: 900px) { .solver { grid-template-columns: 1fr; } .calendar { grid-template-columns: repeat(7, 1fr); } }
+
+/* Konto, Freunde, Duell */
+.form { display: grid; gap: 12px; margin-top: 12px; }
+.form label { display: grid; gap: 2px; font-size: 14px; color: var(--muted); }
+.list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.league { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.league li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; background: var(--panel2); border-radius: 10px; }
+.league li.me { outline: 2px solid var(--accent); }
+.league .pos { font-weight: 700; color: var(--muted); }
+.league .xp { font-variant-numeric: tabular-nums; font-weight: 600; }
+.friend-detail { grid-column: 1 / -1; display: grid; gap: 8px; padding-top: 4px; }
+.linkish { background: none; border: 0; padding: 0; min-height: 0; justify-content: flex-start; font-weight: 600; color: var(--text); }

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { APP_NAME } from './i18n';
+import { Account } from './pages/Account';
 import { Analysis } from './pages/Analysis';
+import { DuelPage } from './pages/Duel';
+import { Friends } from './pages/Friends';
 import { Placeholder } from './pages/Placeholder';
 import { Puzzles } from './pages/puzzles';
 import { Settings } from './pages/Settings';
@@ -14,8 +17,12 @@ const NAV = [
   { path: 'lernen', label: 'Lernen', icon: 'lernen' },
   { path: 'eroeffnungen', label: 'Eröffnungen', icon: 'eroeffnungen' },
   { path: 'analyse', label: 'Analyse', icon: 'analyse' },
+  { path: 'freunde', label: 'Freunde', icon: 'freunde' },
   { path: 'einstellungen', label: 'Einstellungen', icon: 'einstellungen' },
 ];
+
+/** Seiten ohne eigenen Menüpunkt. */
+const EXTRA = ['konto', 'duell'];
 
 function Page({ path, params }: { path: string; params: string[] }) {
   switch (path) {
@@ -29,6 +36,12 @@ function Page({ path, params }: { path: string; params: string[] }) {
       return <Placeholder title="Eröffnungen" text="Repertoire aufbauen, Varianten üben und wiederholen." phase="P3" />;
     case 'analyse':
       return <Analysis />;
+    case 'freunde':
+      return <Friends />;
+    case 'konto':
+      return <Account />;
+    case 'duell':
+      return <DuelPage key={params[0]} id={params[0] ?? ''} />;
     case 'einstellungen':
       return <Settings />;
     default:
@@ -50,7 +63,7 @@ export function App({ onUpdate }: { onUpdate?: () => void }) {
     };
   }, []);
 
-  const active = NAV.some((n) => n.path === route.path) ? route.path : 'heute';
+  const active = NAV.some((n) => n.path === route.path) || EXTRA.includes(route.path) ? route.path : 'heute';
   return (
     <div class="shell">
       <aside class="side">
