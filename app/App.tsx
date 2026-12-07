@@ -3,8 +3,10 @@ import { APP_NAME } from './i18n';
 import { Account } from './pages/Account';
 import { Analyse } from './pages/analyse';
 import { DuelPage } from './pages/Duel';
+import { Einstufung } from './pages/Einstufung';
 import { Eroeffnungen } from './pages/Eroeffnungen';
 import { Friends } from './pages/Friends';
+import { Installieren } from './pages/Installieren';
 import { Lernen } from './pages/Lernen';
 import { Placeholder } from './pages/Placeholder';
 import { Puzzles } from './pages/puzzles';
@@ -26,7 +28,7 @@ const NAV = [
 ];
 
 /** Seiten ohne eigenen Menüpunkt. */
-const EXTRA = ['konto', 'duell'];
+const EXTRA = ['konto', 'duell', 'einstufung', 'installieren'];
 
 function Page({ path, params }: { path: string; params: string[] }) {
   switch (path) {
@@ -48,6 +50,10 @@ function Page({ path, params }: { path: string; params: string[] }) {
       return <Account />;
     case 'duell':
       return <DuelPage key={params[0]} id={params[0] ?? ''} />;
+    case 'einstufung':
+      return <Einstufung />;
+    case 'installieren':
+      return <Installieren />;
     case 'einstellungen':
       return <Settings />;
     default:

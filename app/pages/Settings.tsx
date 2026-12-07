@@ -130,6 +130,9 @@ export function Settings() {
         <p class="muted">Ohne Konto liegt alles nur auf diesem Gerät. Auf dem iPhone und iPad löscht Safari die Daten von Web-Seiten, die nicht auf dem Home-Bildschirm installiert sind, nach etwa sieben Tagen ohne Besuch. Installiere die App und sichere die Daten ab und zu.</p>
         <div class="row wrap">
           <button onClick={persist}>Dauerhaften Speicher anfragen</button>
+          <a class="button" href="#/installieren">
+            App installieren
+          </a>
           <button onClick={download}>Sicherung herunterladen</button>
           <label class="button">
             Sicherung einspielen

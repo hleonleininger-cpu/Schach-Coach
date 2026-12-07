@@ -6,6 +6,12 @@ import { loadSettings } from './services/settings';
 import { startSync } from './services/sync';
 import './styles.css';
 
+// Der Installationsdialog (Android/PC) kommt früh und wird für die Installationsseite aufgehoben.
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  (window as unknown as { __installPrompt?: Event }).__installPrompt = e;
+});
+
 const root = document.getElementById('app')!;
 let showUpdate: (() => void) | undefined;
 

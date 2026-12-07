@@ -1,57 +1,66 @@
 # Schach-Coach
 
-Eine Trainings-App zum Schach lernen. Läuft im Browser, lässt sich auf Handy, Tablet und PC installieren und braucht keine KI. Der Rechenteil ist Stockfish im Browser, alle Aufgaben kommen aus der offenen Lichess-Datenbank (CC0).
+Trainings-App für Schach. Sie läuft im Browser, lässt sich auf iPhone, iPad, Android, Mac und PC installieren und kommt ohne KI aus. Gerechnet wird mit Stockfish direkt im Browser. Alle Aufgaben stammen aus der offenen Lichess-Datenbank (CC0), Lektionen, Texte und Programmcode sind selbst geschrieben.
 
-## Stand
+Live: https://schach-coach-henna.vercel.app
 
-| Bereich | Stand |
+## Was drin ist
+
+| Bereich | Inhalt |
 |---|---|
-| Puzzles mit Wertung (Glicko), Hinweise, Lösung, Erklärung | fertig |
-| Puzzle Rush (3 Min., 5 Min., Survival) | fertig |
-| Tagesrätsel mit Kalender und Serie | fertig |
-| Eigenes Training nach Thema und Schwierigkeit, Verpasste Aufgaben | fertig |
-| Analyse-Brett mit Stockfish | fertig (wird in Phase 6 ausgebaut) |
-| Heute-Seite mit Tagesziel, Serie, XP, Stufe | fertig |
-| Offline-Betrieb (installierbar, Aufgabenpakete vorladbar) | fertig |
-| Lektionen und Kurse | Phase 2 |
-| Eröffnungstrainer | Phase 3 |
-| Partie-Import, Review, Schwächentraining | Phase 4 |
-| Konten, Freunde, Liga | Phase 5 |
-| Bots, Endspiele, Vision-Training | Phase 6 |
+| Heute | Tagesprogramm, Serie, XP, Stufenpfad mit Meilensteinen, Einstufungstest |
+| Puzzles | Aufgaben mit Wertung, Puzzle Rush (3 Min., 5 Min., Survival), Tagesrätsel, eigenes Training nach Thema, verpasste Aufgaben, Hinweise und Erklärung |
+| Lernen | 45 Lektionen in 6 Kursen (Grundlagen, Mattbilder, Taktik, Eröffnung, Strategie, Endspiele), Inhalte mit Stockfish geprüft |
+| Eröffnungen | Starter-Repertoires, Linien üben, Wiederholkarten nach SM-2, PGN-Import, eigene Repertoires |
+| Üben | 20 Bots (250 bis 2800) mit Vorgabe, Hinweis und Zugrücknahme, 17 Endspiele gegen Stockfish, Brett-Sicht (Koordinaten, Feldfarben, Springerwege, Blindschach) |
+| Analyse | Partien von Chess.com und Lichess oder per PGN holen, mit Stockfish auswerten, Insights, Fehlerkarten, Blunder-Check, Wochenplan, Analyse-Brett mit Varianten, Pfeilen, Tablebase |
+| Freunde | Konto mit Einladungscode, Cloud-Abgleich, Freundesliste, Wochenliga, Puzzle-Duelle |
+| Einstellungen | Design, acht Brettfarben, Figurenkontrast, Töne, Animationen, Sicherung und Wiederherstellung |
 
-Der alte Coach mit Bildschirmfotos und Claude liegt unverändert in `legacy/` und ist nicht Teil der neuen App.
+Nicht enthalten, weil sie echte Mitspieler brauchen: Partien gegen Menschen, Clubs, Turniere, Foren, Varianten, Übertragungen. Es gibt keine Hilfe in laufenden Partien gegen Menschen.
 
-## Windows: schnellster Start
+## Weitergeben
 
-1. ZIP entpacken, z. B. nach `C:\Users\<name>\schach-coach`.
-2. `start.bat` doppelklicken. Der Browser öffnet sich auf http://localhost:5173 (Chrome oder Edge).
+Der Link genügt. Auf der Seite „Installieren“ (Einstellungen, App installieren) stehen die Schritte für iPhone, iPad, Android und PC samt QR-Code. Für ein Konto braucht es einen Einladungscode. Neue Codes legt man in der Tabelle `chess_codes` an.
+
+Auf dem iPhone und iPad gilt: Erst über Safari „Teilen“, „Zum Home-Bildschirm“, dann die App über das Symbol starten. Safari löscht sonst die Daten von Webseiten, die eine Woche nicht besucht wurden.
+
+## Windows ohne Internet
+
+1. ZIP entpacken, zum Beispiel nach `C:\Users\<name>\schach-coach`.
+2. `start.bat` doppelklicken. Der Browser öffnet http://localhost:5173 (Chrome oder Edge).
 3. Das Fenster offen lassen, solange du trainierst.
 
-Dafür braucht es nur Node.js (https://nodejs.org, LTS), kein `npm install`.
+Voraussetzung ist Node.js (https://nodejs.org, LTS). Ein `npm install` braucht es nicht.
 
 ## Entwickeln
 
 ```bash
 npm install
-npm run data        # lädt Lichess-Aufgaben und Eröffnungsnamen (einmalig, ca. 300 MB Download, einige Minuten)
-npm run dev         # Entwicklungsserver
-npm run build       # Produktionsbuild nach dist/
-npm run preview     # gebauten Stand ansehen
+node scripts/data.mjs   # lädt die Lichess-Daten (ca. 300 MB) und baut die Aufgabenpakete
+npm run dev
 ```
 
-In PowerShell `npm.cmd` statt `npm` benutzen, falls die Ausführungsrichtlinie `npm` blockiert.
+| Befehl | Zweck |
+|---|---|
+| `npm test` | Unit-Tests (Vitest, teils mit echtem Stockfish) |
+| `npm run typecheck` | TypeScript prüfen |
+| `npm run build` | Produktions-Build nach `dist/` |
+| `node tests-e2e/pN.mjs` | Browsertests mit Playwright (nach `npm run build`), `BASE=<url>` prüft eine veröffentlichte Seite |
 
-## Tests
+Aufbau: `core/` reine Logik ohne Oberfläche, `app/` Oberfläche (Preact), `content/` Lektionen, Repertoires, Endspiele, `scripts/` Datenpipeline, `legacy/` der frühere Coach mit Bildschirmfotos und Claude (nicht Teil der App).
 
-```bash
-npm test                         # Unit-Tests (Logik, Wertung, Auswahl, Rush, Board, echte Stockfish-Engine)
-node scripts/validate-puzzles.mjs   # prüft jede Aufgabe in public/data auf legale Züge
-node tests-e2e/p0.mjs            # Browser: Navigation, Brett, Engine, Offline, Handy
-node tests-e2e/p1.mjs            # Browser: Puzzles, Rush, Tagesrätsel, eigenes Training, Offline
-```
+Stack: Vite, TypeScript, Preact, Dexie (IndexedDB), chess.js, Stockfish 19 lite im Web Worker, Supabase für Konten und Abgleich, Vercel zum Ausliefern.
 
-## Daten und Lizenzen
+## Bekannte Grenzen
 
-- Aufgaben und Eröffnungsnamen: Lichess Open Database, CC0.
-- Figuren: „cburnett“ von Colin M. L. Burnett (BSD-Lizenz).
-- Engine: Stockfish (GPL).
+- 45 Lektionen statt der angestrebten rund 60, 17 Endspiele.
+- Der Import von Chess.com und Lichess ist nur gegen nachgebaute Antworten getestet, nicht gegen die echten Server.
+- Ausgewertete Partien und Fehlerkarten liegen nur auf dem Gerät, nicht in der Cloud. Wertung, Serie, XP, Lektionen, Eröffnungskarten und Einstellungen werden abgeglichen.
+- Die Schutzfunktion gegen geleakte Passwörter ist im Supabase-Projekt ausgeschaltet (im kostenlosen Tarif nicht verfügbar).
+- Echte Geräte mit iOS und Safari wurden nicht getestet, nur Chromium mit Handy- und iPad-Maßen.
+- Die Bot-Stärke ist geschätzt. Stockfish mit `UCI_Elo` weicht je nach Gerät und Bedenkzeit von echten Wertungen ab.
+
+## Lizenzen
+
+Figuren: „cburnett“ von Colin M. L. Burnett (BSD). Aufgaben und Eröffnungen: Lichess, CC0. Stockfish: GPL. Der restliche Code gehört dem Projekt.
