@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-legacy
+public/engine
+public/data
+*.zip
+.data-cache

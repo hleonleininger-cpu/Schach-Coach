@@ -1,0 +1,33 @@
+{
+  "name": "chess-coach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/copy-engine.mjs && vite",
+    "build": "node scripts/copy-engine.mjs && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "legacy:build": "node legacy/scripts/build.mjs",
+    "legacy:serve": "node scripts/serve.mjs --root=dist-legacy",
+    "data": "node scripts/data.mjs"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "dexie": "^4.4.7",
+    "preact": "^11.3.0",
+    "stockfish": "^19.0.1"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "fzstd": "^0.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

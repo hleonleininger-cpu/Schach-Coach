@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schach-Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Schach-Coach</h1>
+    <nav id="tabs">
+      <button data-tab="coach">Coach</button>
+      <button data-tab="game">Partie</button>
+      <button data-tab="reports">Berichte</button>
+      <button data-tab="tactics">Taktik</button>
+    </nav>
+    <input id="apiKey" type="password" placeholder="Anthropic-API-Schlüssel (bleibt lokal im Browser)" autocomplete="off">
+  </header>
+
+  <!-- ===== Coach: Bot-Partien, Analyse, Puzzles (Foto auf Knopfdruck) ===== -->
+  <section id="tab-coach" class="tab">
+    <main>
+      <section class="left">
+        <div class="row">
+          <label class="small">Was läuft gerade?
+            <select id="mode" title="Was läuft gerade?">
+              <option value="bot">Bot-Partie</option>
+              <option value="analysis">Analyse / Partie-Review</option>
+              <option value="puzzle">Puzzle / Lektion</option>
+              <option value="live_human">Echte Partie gegen Menschen</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="share">1. Bildschirm freigeben</button>
+          <button id="snap" disabled>2. Foto machen</button>
+        </div>
+        <p id="status" class="status">Gib den Schlüssel ein, teile den Bildschirm oder das Fenster mit dem Brett und klicke auf "Foto machen". Live-Hilfe gibt es nur bei Bot-Partien, Analyse und Puzzles.</p>
+        <img id="shot" alt="" hidden>
+        <div class="row small">
+          <label>Am Zug
+            <select id="side"><option value="w">Weiß</option><option value="b">Schwarz</option></select>
+          </label>
+          <label>Rochade <input id="castling" size="5" value="-"></label>
+          <label><input id="flip" type="checkbox"> Brett drehen</label>
+        </div>
+        <input id="placement" class="mono" placeholder="Stellung (FEN-Figurenteil), kann korrigiert werden" spellcheck="false">
+        <button id="analyze" disabled>Stellung analysieren</button>
+      </section>
+
+      <section class="board-col">
+        <div class="board-wrap">
+          <div id="evalbar"><div id="evalfill"></div></div>
+          <div id="board"></div>
+        </div>
+        <div id="evaltext" class="evaltext"></div>
+        <div id="lines" class="lines"></div>
+      </section>
+
+      <section class="right">
+        <div class="row">
+          <button id="h1" disabled>Hinweis 1: Idee</button>
+          <button id="h2" disabled>Hinweis 2: Bereich</button>
+          <button id="h3" disabled>Hinweis 3: Zug</button>
+        </div>
+        <button id="stuck" class="primary" disabled>Ich stecke fest</button>
+        <div id="coach" class="coach"></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ===== Partie: aufzeichnen und nach dem Spiel auswerten ===== -->
+  <section id="tab-game" class="tab" hidden>
+    <div class="page">
+      <div class="cols">
+        <div class="card">
+          <h2>1. Partie aufzeichnen</h2>
+          <p class="muted">Der Coach macht in Abständen Fotos von deinem Bildschirm und zeigt dir während der Partie nichts an: keine Eval, keine Züge, keine Hinweise. Die Auswertung gibt es erst nach dem Spiel.</p>
+          <div class="row">
+            <label class="small">Foto alle
+              <select id="g-interval">
+                <option value="20">20 s</option>
+                <option value="30" selected>30 s</option>
+                <option value="60">1 min</option>
+                <option value="120">2 min</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button id="g-share">Bildschirm freigeben</button>
+            <button id="g-start" disabled>Aufzeichnung starten</button>
+            <button id="g-stop" disabled>Partie beenden</button>
+          </div>
+          <p id="g-status" class="status"></p>
+          <div id="g-frames" class="frames"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Partie auswerten</h2>
+          <p class="muted">Am zuverlässigsten ist das PGN von Chess.com (Partie öffnen, Teilen, PGN kopieren). Das ist kostenlos. Alternativ liest Claude die Zugliste aus dem letzten Foto (kostet wenige Cent).</p>
+          <div class="row small">
+            <label>Ich habe gespielt
+              <select id="g-color"><option value="w">Weiß</option><option value="b">Schwarz</option></select>
+            </label>
+            <label>Ergebnis
+              <select id="g-result">
+                <option value="auto">aus dem PGN</option>
+                <option value="1-0">Weiß gewinnt</option>
+                <option value="0-1">Schwarz gewinnt</option>
+                <option value="1/2-1/2">Remis</option>
+              </select>
+            </label>
+          </div>
+          <textarea id="g-pgn" rows="6" class="mono" placeholder="PGN oder Zugliste hier einfügen, z. B. 1. e4 e5 2. Nf3 Nc6 ..." spellcheck="false"></textarea>
+          <div class="row">
+            <button id="g-analyze" class="primary-inline">Auswerten (kostenlos)</button>
+            <button id="g-read">Zugliste aus Foto lesen (API)</button>
+          </div>
+          <progress id="g-progress" hidden value="0" max="1"></progress>
+          <p id="g-msg" class="status"></p>
+        </div>
+      </div>
+      <div id="g-out" class="card" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Berichte ===== -->
+  <section id="tab-reports" class="tab" hidden>
+    <div class="page">
+      <div class="card">
+        <h2>Berichte</h2>
+        <div id="r-banner" class="banner"></div>
+        <div class="row"><button id="r-create" class="primary-inline" disabled>Bericht jetzt erstellen</button></div>
+        <div id="r-report" class="report" hidden></div>
+        <div id="r-history"></div>
+      </div>
+      <div class="card">
+        <h2>Ausgewertete Partien</h2>
+        <div id="r-games"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Taktik ===== -->
+  <section id="tab-tactics" class="tab" hidden>
+    <div class="page">
+      <div class="cols tactics">
+        <div class="card">
+          <div class="row">
+            <label class="small">Thema <select id="t-theme"></select></label>
+            <button id="t-next">Neue Aufgabe</button>
+          </div>
+          <div id="t-lesson" class="lesson"></div>
+          <p class="small muted">Wertung: <strong id="t-rating">1200</strong> · <span id="t-stats"></span><br><span id="t-source"></span></p>
+          <div class="row">
+            <button id="t-hint1" disabled>Hinweis: Figur</button>
+            <button id="t-hint2" disabled>Hinweis: Zug</button>
+            <button id="t-show" disabled>Lösung zeigen</button>
+          </div>
+          <p id="t-msg" class="status"></p>
+        </div>
+        <div class="card board-card"><div id="t-board" class="board"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
