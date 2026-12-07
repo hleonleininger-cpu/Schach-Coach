@@ -24,10 +24,23 @@ export interface BoardProps {
   arrows?: Arrow[];
   marks?: Mark[];
   onMove?: (from: string, to: string, promotion?: 'q' | 'r' | 'b' | 'n') => void;
+  /** Antippen eines Feldes (für Übungen ohne Figurenzüge). */
+  onSquare?: (sq: string) => void;
   /** Animation des letzten Zugs; bei eigenen Zügen per Ziehen nicht nötig. */
   animateKey?: string | number;
   label?: string;
+  /** Rechtsklick/Ziehen zeichnet Pfeile und Kreise (Analyse). */
+  allowDraw?: boolean;
+  /** Zeichenmodus für Touch: Ziehen zeichnet, statt Figuren zu bewegen. */
+  drawMode?: boolean;
 }
+
+interface Shape {
+  from: string;
+  to: string; // gleich `from` = Kreis
+  color: string;
+}
+const SHAPE_COLORS = { green: 'rgba(21,160,70,.85)', red: 'rgba(200,50,50,.85)', blue: 'rgba(40,110,210,.85)', yellow: 'rgba(235,170,0,.9)' };
 
 const PROMO: ('q' | 'r' | 'n' | 'b')[] = ['q', 'r', 'b', 'n'];
 
@@ -38,13 +51,15 @@ function coords(sq: string, flipped: boolean): { x: number; y: number } {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation = 'w', dests, lastMove, arrows = [], marks = [], onMove, animateKey, label } = props;
+  const { fen, orientation = 'w', dests, lastMove, arrows = [], marks = [], onMove, onSquare, animateKey, label, allowDraw, drawMode } = props;
   const flipped = orientation === 'b';
   const s = useAtom(settings);
   const svgRef = useRef<SVGSVGElement>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ sq: string; x: number; y: number; moved: boolean } | null>(null);
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  const [shapes, setShapes] = useState<Shape[]>([]);
+  const [draft, setDraft] = useState<Shape | null>(null);
   const skipAnim = useRef(false);
   const prevFen = useRef(fen);
 
@@ -56,6 +71,8 @@ export function Board(props: BoardProps) {
     setSel(null);
     setDrag(null);
     setPromo(null);
+    setShapes([]);
+    setDraft(null);
   }, [fen]);
 
   // Zug animieren (nicht bei Zügen, die der Nutzer selbst gezogen hat)
@@ -102,7 +119,26 @@ export function Board(props: BoardProps) {
     onMove?.(from, to);
   }
 
+  function colorOf(e: PointerEvent): string {
+    return e.shiftKey ? SHAPE_COLORS.red : e.ctrlKey || e.metaKey ? SHAPE_COLORS.blue : e.altKey ? SHAPE_COLORS.yellow : SHAPE_COLORS.green;
+  }
+
   function down(e: PointerEvent): void {
+    if (allowDraw && (e.button === 2 || drawMode)) {
+      const q = squareAt(e);
+      if (!q) return;
+      setSel(null);
+      setDraft({ from: q, to: q, color: colorOf(e) });
+      svgRef.current?.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    if (shapes.length) setShapes([]);
+    if (onSquare) {
+      const q = squareAt(e);
+      if (q) onSquare(q);
+      if (!dests) return;
+    }
     if (!dests || promo) return;
     const sq = squareAt(e);
     if (!sq) return;
@@ -122,12 +158,27 @@ export function Board(props: BoardProps) {
   }
 
   function move(e: PointerEvent): void {
+    if (draft) {
+      const q = squareAt(e);
+      if (q && q !== draft.to) setDraft({ ...draft, to: q });
+      return;
+    }
     if (!drag) return;
     const p = pointInBoard(e);
     setDrag({ ...drag, x: p.x, y: p.y, moved: drag.moved || Math.hypot(p.x - drag.x, p.y - drag.y) > 0.12 });
   }
 
   function up(e: PointerEvent): void {
+    if (draft) {
+      const q = squareAt(e) ?? draft.to;
+      const sh = { ...draft, to: q };
+      setDraft(null);
+      setShapes((cur) => {
+        const same = (a: Shape) => a.from === sh.from && a.to === sh.to;
+        return cur.some(same) ? cur.filter((a) => !same(a)) : [...cur, sh];
+      });
+      return;
+    }
     if (!drag) return;
     const target = squareAt(e);
     const from = drag.sq;
@@ -167,7 +218,7 @@ export function Board(props: BoardProps) {
     overlay.push(<rect key="sel" x={c.x} y={c.y} width="1" height="1" class="ov-select" />);
   }
 
-  const dots = targets.map((t) => {
+  const dots = (s.moveDots === false ? [] : targets).map((t) => {
     const c = coords(t, flipped);
     return occupied.has(t) ? (
       <circle key={`t${t}`} cx={c.x + 0.5} cy={c.y + 0.5} r="0.46" class="dest-cap" />
@@ -204,7 +255,8 @@ export function Board(props: BoardProps) {
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={() => setDrag(null)}
+      onPointerCancel={() => (setDrag(null), setDraft(null))}
+      onContextMenu={(e) => allowDraw && e.preventDefault()}
     >
       <g>{squares}</g>
       <g>{overlay}</g>
@@ -229,27 +281,32 @@ export function Board(props: BoardProps) {
         })}
       </g>
       <g class="coords">{labels}</g>
-      {arrows.map((a, i) => {
-        const p = coords(a.from, flipped);
-        const q = coords(a.to, flipped);
-        const x1 = p.x + 0.5;
-        const y1 = p.y + 0.5;
-        const x2 = q.x + 0.5;
-        const y2 = q.y + 0.5;
-        const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-        const ux = (x2 - x1) / len;
-        const uy = (y2 - y1) / len;
-        const head = 0.38;
-        const bx = x2 - ux * head;
-        const by = y2 - uy * head;
-        const col = a.color ?? 'rgba(255,170,0,.85)';
-        return (
-          <g key={`a${i}`} class="arrow">
-            <line x1={x1 + ux * 0.1} y1={y1 + uy * 0.1} x2={bx} y2={by} stroke={col} stroke-width="0.17" stroke-linecap="round" />
-            <polygon points={`${x2},${y2} ${bx - uy * 0.22},${by + ux * 0.22} ${bx + uy * 0.22},${by - ux * 0.22}`} fill={col} />
-          </g>
-        );
+      {[...shapes, ...(draft ? [draft] : [])].filter((a) => a.from === a.to).map((a, i) => {
+        const c = coords(a.from, flipped);
+        return <circle key={`c${i}`} cx={c.x + 0.5} cy={c.y + 0.5} r="0.44" fill="none" stroke={a.color} stroke-width="0.07" />;
       })}
+      {[...arrows.map((a) => ({ from: a.from, to: a.to, color: a.color ?? 'rgba(255,170,0,.85)' })), ...shapes, ...(draft ? [draft] : [])]
+        .filter((a) => a.from !== a.to)
+        .map((a, i) => {
+          const p = coords(a.from, flipped);
+          const q = coords(a.to, flipped);
+          const x1 = p.x + 0.5;
+          const y1 = p.y + 0.5;
+          const x2 = q.x + 0.5;
+          const y2 = q.y + 0.5;
+          const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const ux = (x2 - x1) / len;
+          const uy = (y2 - y1) / len;
+          const head = 0.38;
+          const bx = x2 - ux * head;
+          const by = y2 - uy * head;
+          return (
+            <g key={`a${i}`} class="arrow">
+              <line x1={x1 + ux * 0.1} y1={y1 + uy * 0.1} x2={bx} y2={by} stroke={a.color} stroke-width="0.17" stroke-linecap="round" />
+              <polygon points={`${x2},${y2} ${bx - uy * 0.22},${by + ux * 0.22} ${bx + uy * 0.22},${by - ux * 0.22}`} fill={a.color} />
+            </g>
+          );
+        })}
       {drag?.moved &&
         (() => {
           const p = pieces.find((x) => x.sq === drag.sq);

@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { dayKey, levelOf, streakOf } from '../../core/progress';
 import { account, onAccountChange, supabase, weekStart } from './cloud';
 import { db, kvGet, kvSet, type ActivityRow, type DailyRow, type KvRow, type MissedRow } from './db';
@@ -65,11 +66,12 @@ let applying = false;
 
 db.missed.hook('deleting', (pk) => {
   if (applying) return;
-  void (async () => {
+  // Außerhalb der laufenden Transaktion, sonst fehlt dem Zugriff auf `kv` der Speicher im Transaktionsumfang.
+  void Dexie.ignoreTransaction(async () => {
     const tombs = await kvGet<Tomb[]>(TOMB_KEY, []);
     tombs.push({ id: String(pk), at: Date.now() });
     await kvSet(TOMB_KEY, tombs.slice(-500));
-  })();
+  });
 });
 
 let timer: ReturnType<typeof setTimeout> | undefined;

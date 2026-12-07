@@ -65,6 +65,14 @@ export class Engine {
     await ready;
   }
 
+  /** UCI-Option setzen (z. B. UCI_LimitStrength, UCI_Elo) und auf die Bestätigung warten. */
+  async setOption(name: string, value: string | number | boolean): Promise<void> {
+    this.t.send(`setoption name ${name} value ${value}`);
+    const ready = this.waitFor((l) => l === 'readyok');
+    this.t.send('isready');
+    await ready;
+  }
+
   async analyze(fen: string, opts: AnalyzeOptions = {}): Promise<Line[]> {
     if (this.busy) {
       this.t.send('stop');

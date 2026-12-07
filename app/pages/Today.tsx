@@ -10,6 +10,7 @@ const TILES = [
   { path: 'lernen', title: 'Lektionen', text: 'Kurse von den Regeln bis zum Endspiel.', ready: true },
   { path: 'eroeffnungen', title: 'Eröffnungen', text: 'Repertoire aufbauen und wiederholen.', ready: true },
   { path: 'freunde', title: 'Freunde', text: 'Wochenliga und Duelle mit Freunden.', ready: true },
+  { path: 'spielen', title: 'Üben', text: 'Gegen Bots spielen, Endspiele, Brett-Sicht.', ready: true },
   { path: 'analyse', title: 'Partien', text: 'Eigene Partien auswerten und Fehler trainieren.', ready: true },
 ];
 

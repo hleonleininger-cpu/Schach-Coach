@@ -9,6 +9,7 @@ import { Lernen } from './pages/Lernen';
 import { Placeholder } from './pages/Placeholder';
 import { Puzzles } from './pages/puzzles';
 import { Settings } from './pages/Settings';
+import { Spielen } from './pages/spielen';
 import { Today } from './pages/Today';
 import { go, useRoute } from './router';
 import { Icon } from './ui/Icon';
@@ -18,6 +19,7 @@ const NAV = [
   { path: 'puzzles', label: 'Puzzles', icon: 'puzzles' },
   { path: 'lernen', label: 'Lernen', icon: 'lernen' },
   { path: 'eroeffnungen', label: 'Eröffnungen', icon: 'eroeffnungen' },
+  { path: 'spielen', label: 'Üben', icon: 'spielen' },
   { path: 'analyse', label: 'Analyse', icon: 'analyse' },
   { path: 'freunde', label: 'Freunde', icon: 'freunde' },
   { path: 'einstellungen', label: 'Einstellungen', icon: 'einstellungen' },
@@ -36,6 +38,8 @@ function Page({ path, params }: { path: string; params: string[] }) {
       return <Lernen params={params} />;
     case 'eroeffnungen':
       return <Eroeffnungen params={params} />;
+    case 'spielen':
+      return <Spielen params={params} />;
     case 'analyse':
       return <Analyse params={params} />;
     case 'freunde':

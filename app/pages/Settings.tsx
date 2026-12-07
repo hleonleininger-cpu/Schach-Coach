@@ -69,6 +69,16 @@ export function Settings() {
               ))}
             </select>
           </label>
+          <label>
+            Figuren
+            <select value={s.pieceStyle} onChange={(e) => set('pieceStyle', (e.target as HTMLSelectElement).value as S['pieceStyle'])}>
+              <option value="klassisch">Klassisch</option>
+              <option value="kraeftig">Kräftig (mehr Kontrast)</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" checked={s.moveDots} onChange={(e) => set('moveDots', (e.target as HTMLInputElement).checked)} /> Mögliche Züge als Punkte zeigen
+          </label>
           <label class="check">
             <input type="checkbox" checked={s.coords} onChange={(e) => set('coords', (e.target as HTMLInputElement).checked)} /> Koordinaten anzeigen
           </label>

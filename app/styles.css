@@ -211,3 +211,20 @@ textarea { background: var(--panel); color: var(--text); border: 1px solid var(-
 .insight { border-left: 3px solid var(--accent); padding-left: 10px; }
 .plan-row { padding: 6px 0; gap: 8px; flex-wrap: wrap; }
 .button.disabled { opacity: .5; pointer-events: none; }
+
+/* Spielen */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.bots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.bot { display: grid; gap: 2px; justify-items: center; padding: 8px 4px; }
+.bot.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.bot.on .muted { color: var(--accent-text); opacity: .85; }
+.big-square { font-size: 56px; font-weight: 700; margin: 6px 0; letter-spacing: 2px; }
+
+/* Variantenbaum */
+.moves.tree { align-items: center; line-height: 1.9; }
+.variation { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 2px; padding: 1px 6px; border-left: 3px solid var(--line); color: var(--muted); }
+.plain { list-style: none; padding: 0; margin: 4px 0; font-size: 14px; }
+.row button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+/* Figuren: kräftigere Darstellung */
+:root[data-pieces='kraeftig'] .board image[data-piece] { filter: contrast(1.25) saturate(1.2) drop-shadow(0 0 0.02px #000) drop-shadow(0 0.01px 0.02px rgba(0,0,0,.6)); }

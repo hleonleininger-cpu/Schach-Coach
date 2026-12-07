@@ -24,7 +24,7 @@ await page.waitForSelector('text=Tagesziel');
 ok('Heute-Seite lädt', true);
 await page.screenshot({ path: `${out}/heute.png` });
 
-await page.click('.side nav a:has-text("Analyse")');
+await page.goto(base + '/#/analyse/brett');
 await page.waitForSelector('svg.board');
 const sq = async (name) => {
   const box = await page.locator('svg.board').boundingBox();
@@ -58,7 +58,7 @@ await page.click('button[aria-label="Zurück"]');
 ok('Zurück-Knopf', (await page.locator('.chip.on').innerText()).includes('e4'));
 
 // Umwandlung
-await page.fill('input[placeholder="FEN einfügen"]', '8/P6k/8/8/8/8/8/K7 w - - 0 1');
+await page.fill('textarea[placeholder="PGN oder FEN einfügen"]', '8/P6k/8/8/8/8/8/K7 w - - 0 1');
 await page.click('button:has-text("Laden")');
 await page.uncheck('text=Engine einschalten');
 a = await sq('a7'); b = await sq('a8');
@@ -91,7 +91,7 @@ await page.reload();
 await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
 ok('Service Worker steuert die Seite', await page.evaluate(() => !!navigator.serviceWorker.controller));
 await ctx.setOffline(true);
-await page.goto(`${base}/#/analyse`);
+await page.goto(`${base}/#/analyse/brett`);
 await page.reload();
 await page.waitForSelector('svg.board', { timeout: 10000 });
 ok('Offline-Neustart funktioniert', true);
@@ -107,7 +107,7 @@ const p2 = await phone.newPage();
 await p2.goto(base);
 await p2.waitForSelector('text=Tagesziel');
 await p2.screenshot({ path: `${out}/handy-heute.png` });
-await p2.click('.side nav a:has-text("Analyse")');
+await p2.goto(base + '/#/analyse/brett');
 await p2.waitForSelector('svg.board');
 const overflow = await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 ok('Handy: kein Querscrollen', !overflow);

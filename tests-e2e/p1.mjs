@@ -25,7 +25,7 @@ const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, d
 const page = await ctx.newPage();
 const errors = [];
 page.on('requestfailed', (r) => errors.push('FAILED ' + r.url().replace(/^https?:\/\/[^/]+/, '') + ' ' + (r.failure()?.errorText ?? '')));
-page.on('pageerror', (e) => errors.push(e.message));
+page.on('pageerror', (e) => { console.log('PAGEERROR', JSON.stringify(e.message), (e.stack||'').slice(0,600)); errors.push(e.message); });
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
 
 async function sqXY(name, flipped) {
