@@ -1,6 +1,7 @@
 import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'preact/hooks';
 import { dayKey, type DayActivity } from '../../core/progress';
+import type { MistakeCard, StoredReview } from '../../core/gamereview';
 import type { PuzzleRow } from '../../core/puzzle';
 
 export interface KvRow {
@@ -33,6 +34,25 @@ export interface MissedRow {
   row: PuzzleRow;
   at: number;
 }
+export interface GameRow {
+  id: string;
+  source: 'chesscom' | 'lichess' | 'pgn';
+  date: number;
+  pgn: string;
+  white: string;
+  black: string;
+  whiteElo?: number;
+  blackElo?: number;
+  result: '1-0' | '0-1' | '1/2-1/2' | null;
+  timeClass?: string;
+  url?: string;
+  /** Meine Farbe, wenn bekannt. */
+  color: 'w' | 'b' | null;
+  opening?: { eco: string; name: string };
+  status: 'new' | 'done' | 'error';
+  error?: string;
+  review?: StoredReview;
+}
 export interface DailyRow {
   day: string;
   puzzleId: string;
@@ -47,6 +67,8 @@ class AppDb extends Dexie {
   attempts!: Table<AttemptRow, number>;
   missed!: Table<MissedRow, string>;
   daily!: Table<DailyRow, string>;
+  games!: Table<GameRow, string>;
+  mistakes!: Table<MistakeCard, string>;
 
   constructor() {
     super('schach-coach');
@@ -60,6 +82,15 @@ class AppDb extends Dexie {
       attempts: '++id, puzzleId, at, mode',
       missed: 'id, at',
       daily: 'day',
+    });
+    this.version(3).stores({
+      kv: 'key',
+      activity: 'day',
+      attempts: '++id, puzzleId, at, mode',
+      missed: 'id, at',
+      daily: 'day',
+      games: 'id, date, status',
+      mistakes: 'id, gameId, date',
     });
   }
 }

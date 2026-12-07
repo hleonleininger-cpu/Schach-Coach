@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { APP_NAME } from './i18n';
 import { Account } from './pages/Account';
-import { Analysis } from './pages/Analysis';
+import { Analyse } from './pages/analyse';
 import { DuelPage } from './pages/Duel';
 import { Eroeffnungen } from './pages/Eroeffnungen';
 import { Friends } from './pages/Friends';
@@ -37,7 +37,7 @@ function Page({ path, params }: { path: string; params: string[] }) {
     case 'eroeffnungen':
       return <Eroeffnungen params={params} />;
     case 'analyse':
-      return <Analysis />;
+      return <Analyse params={params} />;
     case 'freunde':
       return <Friends />;
     case 'konto':

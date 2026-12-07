@@ -19,8 +19,15 @@ interface Item {
   puzzle: Puzzle;
 }
 
+/** Themen aus dem Link (#/puzzles/custom?themes=fork,pin) vorwählen. */
+function presetThemes(): string[] {
+  const q = location.hash.split('?')[1];
+  const t = q ? new URLSearchParams(q).get('themes') : null;
+  return t ? t.split(',').filter(Boolean).slice(0, 8) : [];
+}
+
 export function Custom() {
-  const [themes, setThemes] = useState<string[]>([]);
+  const [themes, setThemes] = useState<string[]>(presetThemes);
   const [level, setLevel] = useState(2);
   const [running, setRunning] = useState(false);
   const [item, setItem] = useState<Item | null>(null);

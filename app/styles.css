@@ -180,3 +180,34 @@ td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 
 .moves-text { font-variant-numeric: tabular-nums; line-height: 1.5; }
 textarea { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+
+/* Partien, Review, Auswertung */
+.subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.subtabs a { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px; }
+.subtabs a.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.games li { padding: 8px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+.games .game-link { display: grid; gap: 2px; text-decoration: none; color: var(--text); flex: 1; min-width: 0; }
+.queue progress { width: 100%; margin-top: 6px; }
+.evalgraph { width: 100%; height: auto; display: block; margin-top: 8px; border-radius: 6px; cursor: pointer; }
+.eg-bg { fill: var(--panel2); }
+.eg-area { fill: var(--text); opacity: .22; }
+.eg-line { stroke: var(--accent); stroke-width: 1.6; }
+.eg-mid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.eg-cursor { stroke: var(--accent); stroke-width: 1.5; }
+.eg-dot.bad { fill: var(--bad); } .eg-dot.warn { fill: var(--warn); }
+.sev { font-size: 13px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); }
+.sev.blunder { color: var(--bad); border-color: var(--bad); }
+.sev.mistake { color: var(--warn); border-color: var(--warn); }
+.sev.inaccuracy { color: var(--muted); }
+.sev.best { color: var(--good); }
+.chip.sev-blunder { border-color: var(--bad); }
+.chip.sev-mistake { border-color: var(--warn); }
+.chip.sev-best { border-color: var(--good); }
+.bar { margin: 8px 0; }
+.bar-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bar-track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); }
+.bar-fill.good { background: var(--good); } .bar-fill.bad { background: var(--bad); }
+.insight { border-left: 3px solid var(--accent); padding-left: 10px; }
+.plan-row { padding: 6px 0; gap: 8px; flex-wrap: wrap; }
+.button.disabled { opacity: .5; pointer-events: none; }

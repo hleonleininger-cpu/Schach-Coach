@@ -1,11 +1,11 @@
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { applyUci, destsOf, uci } from '../../core/board';
-import { formatEval, winPercent, type Line } from '../../core/engine';
-import { pvToSan } from '../../core/position';
-import { getEngine } from '../services/engine';
-import { sound } from '../services/sound';
-import { Board } from '../ui/Board';
+import { applyUci, destsOf, uci } from '../../../core/board';
+import { formatEval, winPercent, type Line } from '../../../core/engine';
+import { pvToSan } from '../../../core/position';
+import { getEngine } from '../../services/engine';
+import { sound } from '../../services/sound';
+import { Board } from '../../ui/Board';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -15,7 +15,7 @@ interface Ply {
   move: [string, string];
 }
 
-export function Analysis() {
+export function Brett() {
   const [start, setStart] = useState(START_FEN);
   const [plies, setPlies] = useState<Ply[]>([]);
   const [cursor, setCursor] = useState(0); // 0 = Ausgangsstellung, n = nach n Zügen
